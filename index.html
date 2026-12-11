@@ -276,11 +276,21 @@ function save(){
 localStorage.setItem(key,JSON.stringify(data));
 }
 
+function truncate2(value){
+return Math.trunc((value+1e-9)*100)/100;
+}
+function round2(value){
+return Math.round((value+Number.EPSILON)*100)/100;
+}
+function format2(value){
+return round2(value).toFixed(2);
+}
+
 function getAverage(s){
 const n=data.terms[term][s.id]||{a:"",b:"",c:""};
 if(n.a===""||n.b==="")return null;
 const firstAverage=(parseFloat(String(n.a).replace(",", "."))+parseFloat(String(n.b).replace(",", ".")))/2;
-return n.c===""?firstAverage:(firstAverage+parseFloat(String(n.c).replace(",", ".")))/2;
+return truncate2(n.c===""?firstAverage:(firstAverage+parseFloat(String(n.c).replace(",", ".")))/2);
 }
 
 function getAppreciation(avg){
@@ -308,7 +318,7 @@ const n=data.terms[term][s.id]||{a:"",b:"",c:""};
 const a=n.a===""?null:parseFloat(String(n.a).replace(",", "."));
 const b=n.b===""?null:parseFloat(String(n.b).replace(",", "."));
 const firstAverage=a!==null&&b!==null?(a+b)/2:null;
-const avg=firstAverage===null?null:(n.c===""?firstAverage:(firstAverage+parseFloat(String(n.c).replace(",", ".")))/2);
+const avg=firstAverage===null?null:truncate2(n.c===""?firstAverage:(firstAverage+parseFloat(String(n.c).replace(",", ".")))/2);
 const weighted=avg!==null?avg*s.c:null;
 
 if(avg!==null){
@@ -341,7 +351,7 @@ el.innerHTML=`
 </div>
 <div class="avg">
 <span>Moyenne de la matière</span>
-<b>${avg===null?"—":avg.toFixed(2)+"/20"}</b>
+<b>${avg===null?"—":format2(avg)+"/20"}</b>
 </div>
 <div class="weighted">
 <span>Note pondérée</span>
@@ -371,10 +381,10 @@ $("subjects").appendChild(el);
 const general=coeffTotal?weightedTotal/coeffTotal:null;
 
 $("totalCoeff").textContent=coeffTotal+" / "+TOTAL_COEFF;
-$("totalWeighted").textContent=weightedTotal.toFixed(2);
+$("totalWeighted").textContent=format2(weightedTotal);
 $("doneCount").textContent=done+" / 7";
 $("remainingCoeff").textContent=TOTAL_COEFF-coeffTotal;
-$("general").textContent=general===null?"— / 20":general.toFixed(2)+" / 20";
+$("general").textContent=general===null?"— / 20":format2(general)+" / 20";
 $("count").textContent=done+" matière(s) calculée(s) sur 7";
 
 $("progressBar").style.width=(general===null?0:general/20*100)+"%";
@@ -385,14 +395,14 @@ $("progressText").textContent=general===null
 $("appreciation").textContent=getAppreciation(general);
 
 results.sort((a,b)=>b.avg-a.avg);
-$("bestSubject").textContent=results.length?results[0].name+" ("+results[0].avg.toFixed(2)+")":"—";
-$("weakSubject").textContent=results.length?results[results.length-1].name+" ("+results[results.length-1].avg.toFixed(2)+")":"—";
+$("bestSubject").textContent=results.length?results[0].name+" ("+results[0].format2(avg)+")":"—";
+$("weakSubject").textContent=results.length?results[results.length-1].name+" ("+results[results.length-1].format2(avg)+")":"—";
 
 $("ranking").innerHTML=results.length
 ?results.map((r,i)=>`
 <div class="rankrow">
 <span><b class="ranknum">${i+1}.</b> ${r.name}</span>
-<b>${r.avg.toFixed(2)}/20</b>
+<b>${r.format2(avg)}/20</b>
 </div>`).join("")
 :"Le classement apparaîtra lorsque tu auras des notes.";
 updateAnnual();
@@ -413,7 +423,7 @@ const n=data.terms[t][s.id];
 
 if(n && n.a!=="" && n.b!==""){
 const firstAverage=(parseFloat(String(n.a).replace(",", "."))+parseFloat(String(n.b).replace(",", ".")))/2;
-const subjectAverage=n.c===""?firstAverage:(firstAverage+parseFloat(String(n.c).replace(",", ".")))/2;
+const subjectAverage=truncate2(n.c===""?firstAverage:(firstAverage+parseFloat(String(n.c).replace(",", ".")))/2);
 weighted+=subjectAverage*s.c;
 coeff+=s.c;
 
@@ -424,7 +434,7 @@ coeff+=s.c;
 const avg=coeff?weighted/coeff:null;
 
 $("annualT"+t).textContent=
-avg===null?"—":avg.toFixed(2)+"/20";
+avg===null?"—":format2(avg)+"/20";
 
 if(avg!==null)averages.push(avg);
 
@@ -435,7 +445,7 @@ const annual=averages.length
 :null;
 
 $("annualAverage").textContent=
-annual===null?"— / 20":annual.toFixed(2)+" / 20";
+annual===null?"— / 20":format2(annual)+" / 20";
 
 $("annualAppreciation").textContent=
 annual===null
@@ -459,7 +469,7 @@ c+=s.c;
 out.push(`
 <div class="rankrow">
 <span><b>${t===1?"1er":t+"e"} trimestre</b></span>
-<b>${c?(w/c).toFixed(2)+"/20":"Pas encore calculé"}</b>
+<b>${c?format2(w/c)+"/20":"Pas encore calculé"}</b>
 </div>`);
 }
 $("history").innerHTML=out.join("");
