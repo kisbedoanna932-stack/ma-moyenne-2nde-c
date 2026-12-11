@@ -277,7 +277,8 @@ localStorage.setItem(key,JSON.stringify(data));
 }
 
 function round2(value){
-return Math.round((value+Number.EPSILON)*100)/100;
+if(!Number.isFinite(value))return value;
+return Math.round((value+1e-9)*100)/100;
 }
 function format2(value){
 return round2(value).toFixed(2);
