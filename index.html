@@ -117,7 +117,7 @@ MK
 <button class="secondary" data-term="2">2e trimestre</button>
 <button class="secondary" data-term="3">3e trimestre</button>
 </div>
-<p class="small">Entre tes deux notes sur 20 pour chaque matière. Les coefficients sont ceux de ta classe.</p>
+<p class="small">Entre tes deux notes sur 20 pour chaque matière : la moyenne et la moyenne générale se calculent dès que les deux notes sont saisies. Aucune troisième note ni composition n’est nécessaire.</p>
 </section>
 
 <section class="panel">
@@ -334,7 +334,7 @@ el.innerHTML=`
 </div>
 </div>
 <div class="avg">
-<span>Moyenne de la matière</span>
+<span>Moyenne des 2 notes</span>
 <b>${avg===null?"—":avg.toFixed(2)+"/20"}</b>
 </div>
 <div class="weighted">
@@ -344,7 +344,7 @@ el.innerHTML=`
 `;
 
 el.querySelectorAll("input").forEach((inp,j)=>{
-inp.addEventListener("change",()=>{
+inp.addEventListener("input",()=>{
 const v=inp.value;
 if(v!==""&&(!Number.isFinite(Number(v))||Number(v)<0||Number(v)>20)){
 alert("Entre une note comprise entre 0 et 20.");
