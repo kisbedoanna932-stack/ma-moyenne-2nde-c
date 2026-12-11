@@ -1,4 +1,4 @@
-const CACHE = "ma-moyenne-v11";
+const CACHE = "ma-moyenne-v12";
 
 const FILES = [
   "./",
