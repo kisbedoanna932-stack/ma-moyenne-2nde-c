@@ -279,8 +279,8 @@ localStorage.setItem(key,JSON.stringify(data));
 function getAverage(s){
 const n=data.terms[term][s.id]||{a:"",b:"",c:""};
 if(n.a===""||n.b==="")return null;
-const firstAverage=(Number(n.a)+Number(n.b))/2;
-return n.c===""?firstAverage:(firstAverage+Number(n.c))/2;
+const firstAverage=(parseFloat(String(n.a).replace(",", "."))+parseFloat(String(n.b).replace(",", ".")))/2;
+return n.c===""?firstAverage:(firstAverage+parseFloat(String(n.c).replace(",", ".")))/2;
 }
 
 function getAppreciation(avg){
@@ -305,10 +305,10 @@ let results=[];
 
 subjects.forEach(s=>{
 const n=data.terms[term][s.id]||{a:"",b:"",c:""};
-const a=n.a===""?null:Number(n.a);
-const b=n.b===""?null:Number(n.b);
+const a=n.a===""?null:parseFloat(String(n.a).replace(",", "."));
+const b=n.b===""?null:parseFloat(String(n.b).replace(",", "."));
 const firstAverage=a!==null&&b!==null?(a+b)/2:null;
-const avg=firstAverage===null?null:(n.c===""?firstAverage:(firstAverage+Number(n.c))/2);
+const avg=firstAverage===null?null:(n.c===""?firstAverage:(firstAverage+parseFloat(String(n.c).replace(",", ".")))/2);
 const weighted=avg!==null?avg*s.c:null;
 
 if(avg!==null){
@@ -328,15 +328,15 @@ el.innerHTML=`
 <div class="notes">
 <div>
 <label>1ère note /20</label>
-<input type="number" min="0" max="20" step="0.25" inputmode="decimal" placeholder="Ex. 12" value="${n.a}">
+<input type="text" inputmode="decimal" placeholder="Ex. 12" value="${n.a}">
 </div>
 <div>
 <label>2ème note /20</label>
-<input type="number" min="0" max="20" step="0.25" inputmode="decimal" placeholder="Ex. 15" value="${n.b}">
+<input type="text" inputmode="decimal" placeholder="Ex. 15" value="${n.b}">
 </div>
 <div>
 <label>Composition /20</label>
-<input type="number" min="0" max="20" step="0.25" inputmode="decimal" placeholder="Facultative" value="${n.c}">
+<input type="text" inputmode="decimal" placeholder="Facultative" value="${n.c}">
 </div>
 </div>
 <div class="avg">
@@ -350,9 +350,10 @@ el.innerHTML=`
 `;
 
 el.querySelectorAll("input").forEach((inp,j)=>{
-inp.addEventListener("input",()=>{
+inp.addEventListener("change",()=>{
 const v=inp.value;
-if(v!==""&&(!Number.isFinite(Number(v))||Number(v)<0||Number(v)>20)){
+const numericValue=v===""?null:parseFloat(v.trim().replace(",", "."));
+if(v!==""&&(!/^\d+(?:[.,]\d*)?$/.test(v.trim())||!Number.isFinite(numericValue)||numericValue<0||numericValue>20)){
 alert("Entre une note comprise entre 0 et 20.");
 inp.value="";
 return;
@@ -411,8 +412,8 @@ subjects.forEach(s=>{
 const n=data.terms[t][s.id];
 
 if(n && n.a!=="" && n.b!==""){
-const firstAverage=(Number(n.a)+Number(n.b))/2;
-const subjectAverage=n.c===""?firstAverage:(firstAverage+Number(n.c))/2;
+const firstAverage=(parseFloat(String(n.a).replace(",", "."))+parseFloat(String(n.b).replace(",", ".")))/2;
+const subjectAverage=n.c===""?firstAverage:(firstAverage+parseFloat(String(n.c).replace(",", ".")))/2;
 weighted+=subjectAverage*s.c;
 coeff+=s.c;
 
@@ -449,8 +450,8 @@ let w=0,c=0;
 subjects.forEach(s=>{
 const n=data.terms[t][s.id];
 if(n&&n.a!==""&&n.b!==""){
-const firstAverage=(Number(n.a)+Number(n.b))/2;
-const subjectAverage=n.c===""?firstAverage:(firstAverage+Number(n.c))/2;
+const firstAverage=(parseFloat(String(n.a).replace(",", "."))+parseFloat(String(n.b).replace(",", ".")))/2;
+const subjectAverage=n.c===""?firstAverage:(firstAverage+parseFloat(String(n.c).replace(",", ".")))/2;
 w+=subjectAverage*s.c;
 c+=s.c;
 }
