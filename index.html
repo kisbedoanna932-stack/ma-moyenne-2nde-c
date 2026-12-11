@@ -395,14 +395,14 @@ $("progressText").textContent=general===null
 $("appreciation").textContent=getAppreciation(general);
 
 results.sort((a,b)=>b.avg-a.avg);
-$("bestSubject").textContent=results.length?results[0].name+" ("+results[0].format2(avg)+")":"—";
-$("weakSubject").textContent=results.length?results[results.length-1].name+" ("+results[results.length-1].format2(avg)+")":"—";
+$("bestSubject").textContent=results.length?results[0].name+" ("+format2(results[0].avg)+")":"—";
+$("weakSubject").textContent=results.length?results[results.length-1].name+" ("+format2(results[results.length-1].avg)+")":"—";
 
 $("ranking").innerHTML=results.length
 ?results.map((r,i)=>`
 <div class="rankrow">
 <span><b class="ranknum">${i+1}.</b> ${r.name}</span>
-<b>${r.format2(avg)}/20</b>
+<b>${format2(r.avg)}/20</b>
 </div>`).join("")
 :"Le classement apparaîtra lorsque tu auras des notes.";
 updateAnnual();
