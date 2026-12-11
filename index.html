@@ -117,7 +117,7 @@ MK
 <button class="secondary" data-term="2">2e trimestre</button>
 <button class="secondary" data-term="3">3e trimestre</button>
 </div>
-<p class="small">Entre tes deux notes sur 20 pour chaque matière : la moyenne et la moyenne générale se calculent dès que les deux notes sont saisies. Aucune troisième note ni composition n’est nécessaire.</p>
+<p class="small">Tu peux saisir tes deux premières notes pour calculer immédiatement. Si tu as aussi une composition, ajoute-la : elle sera prise en compte automatiquement. La composition reste facultative.</p>
 </section>
 
 <section class="panel">
@@ -279,7 +279,8 @@ localStorage.setItem(key,JSON.stringify(data));
 function getAverage(s){
 const n=data.terms[term][s.id]||{a:"",b:"",c:""};
 if(n.a===""||n.b==="")return null;
-return (Number(n.a)+Number(n.b))/2;
+const firstAverage=(Number(n.a)+Number(n.b))/2;
+return n.c===""?firstAverage:(firstAverage+Number(n.c))/2;
 }
 
 function getAppreciation(avg){
@@ -306,7 +307,8 @@ subjects.forEach(s=>{
 const n=data.terms[term][s.id]||{a:"",b:"",c:""};
 const a=n.a===""?null:Number(n.a);
 const b=n.b===""?null:Number(n.b);
-const avg=a!==null&&b!==null?(a+b)/2:null;
+const firstAverage=a!==null&&b!==null?(a+b)/2:null;
+const avg=firstAverage===null?null:(n.c===""?firstAverage:(firstAverage+Number(n.c))/2);
 const weighted=avg!==null?avg*s.c:null;
 
 if(avg!==null){
@@ -332,9 +334,13 @@ el.innerHTML=`
 <label>2ème note /20</label>
 <input type="number" min="0" max="20" step="0.25" inputmode="decimal" placeholder="Ex. 15" value="${n.b}">
 </div>
+<div>
+<label>Composition /20</label>
+<input type="number" min="0" max="20" step="0.25" inputmode="decimal" placeholder="Facultative" value="${n.c}">
+</div>
 </div>
 <div class="avg">
-<span>Moyenne des 2 notes</span>
+<span>Moyenne de la matière</span>
 <b>${avg===null?"—":avg.toFixed(2)+"/20"}</b>
 </div>
 <div class="weighted">
@@ -352,7 +358,7 @@ inp.value="";
 return;
 }
 data.terms[term][s.id]??={a:"",b:"",c:""};
-const field=["a","b"][Array.from(el.querySelectorAll("input")).indexOf(inp)];
+const field=["a","b","c"][Array.from(el.querySelectorAll("input")).indexOf(inp)];
 data.terms[term][s.id][field]=v;
 save();
 render();
@@ -405,8 +411,9 @@ subjects.forEach(s=>{
 const n=data.terms[t][s.id];
 
 if(n && n.a!=="" && n.b!==""){
-
-weighted+=((Number(n.a)+Number(n.b))/2)*s.c;
+const firstAverage=(Number(n.a)+Number(n.b))/2;
+const subjectAverage=n.c===""?firstAverage:(firstAverage+Number(n.c))/2;
+weighted+=subjectAverage*s.c;
 coeff+=s.c;
 
 }
@@ -442,7 +449,9 @@ let w=0,c=0;
 subjects.forEach(s=>{
 const n=data.terms[t][s.id];
 if(n&&n.a!==""&&n.b!==""){
-w+=((Number(n.a)+Number(n.b))/2)*s.c;
+const firstAverage=(Number(n.a)+Number(n.b))/2;
+const subjectAverage=n.c===""?firstAverage:(firstAverage+Number(n.c))/2;
+w+=subjectAverage*s.c;
 c+=s.c;
 }
 });
