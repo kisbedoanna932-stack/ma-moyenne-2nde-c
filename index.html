@@ -276,9 +276,6 @@ function save(){
 localStorage.setItem(key,JSON.stringify(data));
 }
 
-function truncate2(value){
-return Math.trunc((value+1e-9)*100)/100;
-}
 function round2(value){
 return Math.round((value+Number.EPSILON)*100)/100;
 }
@@ -290,7 +287,7 @@ function getAverage(s){
 const n=data.terms[term][s.id]||{a:"",b:"",c:""};
 if(n.a===""||n.b==="")return null;
 const firstAverage=(parseFloat(String(n.a).replace(",", "."))+parseFloat(String(n.b).replace(",", ".")))/2;
-return truncate2(n.c===""?firstAverage:(firstAverage+parseFloat(String(n.c).replace(",", ".")))/2);
+return round2(n.c===""?firstAverage:(firstAverage+parseFloat(String(n.c).replace(",", ".")))/2);
 }
 
 function getAppreciation(avg){
@@ -318,7 +315,7 @@ const n=data.terms[term][s.id]||{a:"",b:"",c:""};
 const a=n.a===""?null:parseFloat(String(n.a).replace(",", "."));
 const b=n.b===""?null:parseFloat(String(n.b).replace(",", "."));
 const firstAverage=a!==null&&b!==null?(a+b)/2:null;
-const avg=firstAverage===null?null:truncate2(n.c===""?firstAverage:(firstAverage+parseFloat(String(n.c).replace(",", ".")))/2);
+const avg=firstAverage===null?null:round2(n.c===""?firstAverage:(firstAverage+parseFloat(String(n.c).replace(",", ".")))/2);
 const weighted=avg!==null?avg*s.c:null;
 
 if(avg!==null){
@@ -423,7 +420,7 @@ const n=data.terms[t][s.id];
 
 if(n && n.a!=="" && n.b!==""){
 const firstAverage=(parseFloat(String(n.a).replace(",", "."))+parseFloat(String(n.b).replace(",", ".")))/2;
-const subjectAverage=truncate2(n.c===""?firstAverage:(firstAverage+parseFloat(String(n.c).replace(",", ".")))/2);
+const subjectAverage=round2(n.c===""?firstAverage:(firstAverage+parseFloat(String(n.c).replace(",", ".")))/2);
 weighted+=subjectAverage*s.c;
 coeff+=s.c;
 
@@ -461,7 +458,7 @@ subjects.forEach(s=>{
 const n=data.terms[t][s.id];
 if(n&&n.a!==""&&n.b!==""){
 const firstAverage=(parseFloat(String(n.a).replace(",", "."))+parseFloat(String(n.b).replace(",", ".")))/2;
-const subjectAverage=n.c===""?firstAverage:(firstAverage+parseFloat(String(n.c).replace(",", ".")))/2;
+const subjectAverage=round2(n.c===""?firstAverage:(firstAverage+parseFloat(String(n.c).replace(",", ".")))/2);
 w+=subjectAverage*s.c;
 c+=s.c;
 }
